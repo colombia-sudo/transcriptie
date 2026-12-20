@@ -119,6 +119,7 @@ details summary{cursor:pointer;font-weight:600}
   <p class="hint">Alles gebeurt op dit apparaat; je opname verlaat je telefoon of laptop niet. De eerste keer worden de modellen gedownload, daarna gaat het meteen. Wordt de app onderbroken (andere app, scherm uit, pagina herladen)? Open hem opnieuw en hij gaat verder waar hij was.</p>
   <div class="bar hidden" id="bar"><i id="barI"></i></div>
   <div id="status" role="status"></div>
+  <p class="hint hidden" id="note"></p>
   <div id="live" class="hint"></div>
 </section>
 
@@ -301,7 +302,7 @@ async function startJob(j) {
         }
         else if (d.type === 'partial') {
           $('live').innerHTML = d.segs.slice(-4).reverse().map(s => `<div>${esc(s.text)}</div>`).join('');
-          job.segs = d.segs; job.done = d.done; idb.put(job);
+          job.segs = d.segs; job.done = d.done; job.total = d.total; idb.put(job);
         }
         else if (d.type === 'done') resolve(d.utterances);
         else if (d.type === 'error') reject(new Error(d.msg));
@@ -321,7 +322,7 @@ async function startJob(j) {
     if (e.message === 'stop') setStatus('Gestopt. Tik op Start transcriptie om verder te gaan.');
     else setStatus('Mislukt: ' + e.message + ' Tik op Start transcriptie om het opnieuw te proberen; wat al klaar is blijft bewaard.', true);
   } finally {
-    running = false; stopHook = null; store.set('tr.running', null);
+    running = false; stopHook = null; store.set('tr.running', null); $('note').classList.add('hidden');
     $('btnGo').disabled = !audio; $('btnStop').classList.add('hidden');
     releaseWake(); setTimeout(() => setProgress(null), 1500);
   }
@@ -357,8 +358,8 @@ $('btnGo').addEventListener('click', () => {
   } else {
     await gpuReady; $('qual').value = j.quality;
   }
-  const pct = j.done ? ' (' + Math.round(j.done / 16000 / 60) + ' min al klaar)' : '';
-  setStatus('Verdergaan met de vorige opname' + pct + '...');
+  const pct = j.done && j.total ? ' (' + Math.round(j.done / j.total * 100) + '% was al klaar)' : '';
+  $('note').textContent = 'Verder met "' + j.title + '"' + pct + '.'; $('note').classList.remove('hidden');
   startJob(j);
 })();
 

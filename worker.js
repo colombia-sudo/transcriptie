@@ -213,7 +213,7 @@ self.onmessage = async ({ data }) => {
       }
       flush();
       if (!out.chunks?.length && out.text?.trim()) segs.push({ start: off, end: off + part.length / SR, text: out.text.trim() });
-      post('partial', { segs, done: cuts[k + 1] });
+      post('partial', { segs, done: cuts[k + 1], total: audio.length });
     }
     post('progress', { stage: 'asr', done: audio.length, total: audio.length });
     for (let i = segs.length - 1; i >= 0; i--) if (JUNK.test(segs[i].text)) segs.splice(i, 1);
