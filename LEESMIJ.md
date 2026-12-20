@@ -11,13 +11,15 @@ geen kosten. Je opname verlaat je telefoon of laptop niet.
 4. Geef de sprekers een naam. Staat een stuk tekst bij de verkeerde spreker? Tik op de naam om te wisselen.
 5. Kopiëren, delen of downloaden als .txt of Word.
 
-De eerste keer downloadt de app de spraakmodellen (Snel: ± 250 MB, Nauwkeurig: ± 1 GB).
-Daarna staan ze op je apparaat en begint hij meteen.
+De eerste keer downloadt de app de spraakmodellen (Snel: ± 350 MB, Nauwkeurig: ± 700 MB).
+Daarna staan ze op je apparaat en begint hij meteen. Wordt het downloaden onderbroken, dan gaat
+het de volgende keer verder waar het was.
 
 ## Hoe snel?
 Dat hangt af van je apparaat. Op een Mac met Safari of Chrome gebruikt de app de grafische chip en
 gaat het snel. Op een iPhone werkt **Snel** het best; reken bij een lange opname op enige tijd.
-Laat de app open en het scherm aan tijdens het verwerken.
+De app rekent alleen zolang hij open is. Ga je tussendoor iets anders doen, of sluit je de
+browser? Open de app later weer: hij gaat vanzelf verder waar hij was gebleven.
 
 ## Online zetten (één keer)
 De app moet ergens online staan om hem op je telefoon te openen. Gratis via GitHub Pages:
