@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Transcriptie</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Zet Nederlandse geluidsopnames om naar tekst, met herkenning van wie er spreekt.">
+<meta name="theme-color" content="#16233a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Transcriptie">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f5f7,#0f1624);--card:light-dark(#fff,#18223a);--ink:light-dark(#141a26,#e9edf5);
+  --mute:light-dark(#5d6677,#9aa5ba);--line:light-dark(#e1e4ea,#27324d);--head:#16233a;--acc:#ff5a36;
+  --s0:#2f6fed;--s1:#e2453c;--s2:#139a6b;--s3:#a352d8;--s4:#d98a00;--s5:#0f8fb3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,-apple-system,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--head);color:#fff;padding:calc(env(safe-area-inset-top) + 18px) 20px 18px}
+header .in{max-width:900px;margin:auto;display:flex;align-items:center;gap:12px}
+header h1{margin:0;font-size:26px;line-height:1.1;flex:1}
+header small{display:block;font-size:14px;font-weight:400;opacity:.75;margin-top:4px}
+main{max-width:900px;margin:auto;padding:20px 16px calc(env(safe-area-inset-bottom) + 40px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+h2{font-size:18px;margin:0 0 12px}
+label{display:block;font-size:14px;font-weight:500;margin:12px 0 4px}
+input,select,button,textarea{font:inherit;font-size:16px}
+input[type=text],input[type=password],input[type=number],select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+button{min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:600}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--s0);outline-offset:2px}
+.icon{background:transparent;border:1px solid #ffffff44;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0 16px}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 0}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:28px 16px;text-align:center;cursor:pointer}
+.drop.over{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.drop strong{display:block;font-size:18px}
+#fileName{font-weight:600;margin-top:10px;overflow-wrap:anywhere}
+.rec{display:flex;align-items:center;gap:10px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--acc);animation:p 1s infinite}
+@keyframes p{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+#status{margin-top:8px;font-size:15px}
+.err{color:#d23}
+audio{width:100%;margin:8px 0 4px}
+.spk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-bottom:8px}
+.spk div{display:flex;align-items:center;gap:8px}
+.sw{width:14px;height:14px;border-radius:4px;flex:none}
+.u{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.u .who{font-weight:700;font-size:15px;line-height:1.3}
+.u .nm{background:none;border:0;padding:0;min-height:0;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.u .t{font-size:13px;color:var(--mute);background:none;border:0;padding:0;min-height:0;font-weight:500;text-decoration:underline;cursor:pointer}
+.u p{margin:0;white-space:pre-wrap}
+@media(max-width:560px){.u{grid-template-columns:1fr;gap:2px}.u .who{display:flex;gap:10px;align-items:baseline}}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.hist li span{flex:1;overflow-wrap:anywhere}
+.hist small{color:var(--mute);display:block}
+.hidden{display:none!important}
+#live{max-height:7.5em;overflow:hidden;display:flex;flex-direction:column-reverse}
+details summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>Transcriptie<small>Nederlandse opnames naar tekst, per spreker</small></h1>
+</div></header>
+
+<main>
+<section class="card">
+  <h2>1. Kies of neem een opname op</h2>
+  <div class="drop" id="drop" tabindex="0" role="button" aria-label="Kies audiobestand">
+    <strong>Kies een audiobestand</strong>
+    <span class="hint">of sleep het hierheen · m4a, mp3, wav, mp4, ...</span>
+    <div id="fileName"></div>
+  </div>
+  <input type="file" id="file" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.ogg,.opus,.flac,.webm,.mp4,.mov" class="hidden">
+  <div class="row" style="margin-top:12px">
+    <button id="btnRec">● Opnemen</button>
+    <div class="rec hidden" id="recBox"><span class="dot"></span><span id="recTime">0:00</span></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>2. Transcriberen</h2>
+  <div class="grid">
+    <div>
+      <label for="nSpk">Aantal sprekers</label>
+      <select id="nSpk">
+        <option value="0">Automatisch</option>
+        <option>1</option>
+        <option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+      </select>
+    </div>
+    <div>
+      <label for="qual">Nauwkeurigheid</label>
+      <select id="qual">
+        <option value="fast">Snel (kleiner model, ± 250 MB)</option>
+        <option value="best">Nauwkeurig (groot model, ± 1 GB, Mac)</option>
+      </select>
+    </div>
+    <div>
+      <label for="title">Titel (optioneel)</label>
+      <input type="text" id="title" placeholder="Bijv. Interview Jan">
+    </div>
+  </div>
+  <div class="row" style="margin-top:16px"><button class="pri" id="btnGo" disabled>Start transcriptie</button></div>
+  <p class="hint">Alles gebeurt op dit apparaat; je opname verlaat je telefoon of laptop niet. De eerste keer worden de modellen gedownload, daarna gaat het meteen. Laat de app open tijdens het verwerken.</p>
+  <div class="bar hidden" id="bar"><i id="barI"></i></div>
+  <div id="status" role="status"></div>
+  <div id="live" class="hint"></div>
+</section>
+
+<section class="card hidden" id="resCard">
+  <h2 id="resTitle">Resultaat</h2>
+  <audio id="player" controls class="hidden"></audio>
+  <details open><summary>Sprekers een naam geven</summary>
+    <p class="hint">Verkeerde spreker bij een stuk tekst? Tik op de naam om te wisselen.</p>
+    <div class="spk" id="spk" style="margin-top:10px"></div>
+  </details>
+  <div class="row" style="margin:12px 0">
+    <button id="btnCopy">Kopiëren</button>
+    <button id="btnShare">Delen</button>
+    <button id="btnTxt">Download .txt</button>
+    <button id="btnDoc">Download Word</button>
+  </div>
+  <div id="out"></div>
+</section>
+
+<section class="card">
+  <h2>Eerdere transcripties</h2>
+  <ul class="hist" id="hist"></ul>
+  <p class="hint" id="histEmpty">Nog niets. Transcripties worden op dit apparaat bewaard.</p>
+</section>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = s % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(r).padStart(2, '0'); };
+const COLORS = ['--s0','--s1','--s2','--s3','--s4','--s5'];
+
+let audio = null;          // Blob/File to transcribe
+let current = null;        // {id,title,date,utterances,names}
+let history = store.get('tr.history', []);
+
+/* ---------- file selection ---------- */
+function setAudio(blob, name) {
+  audio = blob;
+  $('fileName').textContent = name + ' · ' + (blob.size / 1048576).toFixed(1) + ' MB';
+  $('btnGo').disabled = false;
+  if (!$('title').value) $('title').value = name.replace(/\.[^.]+$/, '');
+}
+$('drop').addEventListener('click', () => $('file').click());
+$('drop').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } });
+$('file').addEventListener('change', e => { const f = e.target.files[0]; if (f) setAudio(f, f.name); });
+['dragover','dragenter'].forEach(t => $('drop').addEventListener(t, e => { e.preventDefault(); $('drop').classList.add('over'); }));
+['dragleave','drop'].forEach(t => $('drop').addEventListener(t, e => { e.preventDefault(); $('drop').classList.remove('over'); }));
+$('drop').addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) setAudio(f, f.name); });
+
+/* ---------- recording ---------- */
+let rec = null, recTimer = null;
+$('btnRec').addEventListener('click', async () => {
+  if (rec) { rec.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const chunks = [];
+    rec = new MediaRecorder(stream);
+    rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+    rec.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      clearInterval(recTimer); $('recBox').classList.add('hidden'); $('btnRec').textContent = '● Opnemen';
+      const type = rec.mimeType || 'audio/mp4';
+      const ext = type.includes('webm') ? 'webm' : type.includes('ogg') ? 'ogg' : 'm4a';
+      const d = new Date();
+      setAudio(new Blob(chunks, { type }), 'Opname ' + d.toLocaleDateString('nl-NL') + ' ' + d.toLocaleTimeString('nl-NL', {hour:'2-digit',minute:'2-digit'}) + '.' + ext);
+      rec = null; releaseWake();
+    };
+    rec.start(1000);
+    const t0 = Date.now();
+    recTimer = setInterval(() => $('recTime').textContent = fmt(Date.now() - t0), 500);
+    $('recBox').classList.remove('hidden'); $('btnRec').textContent = '■ Stop opname';
+    holdWake();
+  } catch (e) { setStatus('Microfoon niet beschikbaar: ' + e.message, true); }
+});
+
+/* ---------- keep screen awake ---------- */
+let wake = null;
+async function holdWake() { try { wake = await navigator.wakeLock?.request('screen'); } catch {} }
+function releaseWake() { try { wake?.release(); } catch {} wake = null; }
+
+/* ---------- status ---------- */
+function setStatus(msg, err) { $('status').textContent = msg; $('status').className = err ? 'err' : ''; }
+function setProgress(p) { $('bar').classList.toggle('hidden', p == null); $('barI').style.width = (p || 0) + '%'; }
+
+/* ---------- device ---------- */
+let webgpu = false, f16 = false;
+const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+const gpuReady = (async () => {
+  try { const ad = await navigator.gpu?.requestAdapter(); if (ad) { webgpu = true; f16 = ad.features.has('shader-f16'); } } catch {}
+  $('qual').value = (!isMobile && webgpu) ? 'best' : 'fast';
+  if (!webgpu) { $('qual').value = 'fast'; $('qual').options[1].disabled = true; $('qual').options[1].text += ' – niet beschikbaar in deze browser'; }
+})();
+const savedQ = store.get('tr.qual', null), savedN = store.get('tr.nspk', null);
+gpuReady.then(() => { if (savedQ && !$('qual').querySelector(`option[value=${savedQ}]`).disabled) $('qual').value = savedQ; });
+if (savedN != null) $('nSpk').value = savedN;
+$('qual').addEventListener('change', () => store.set('tr.qual', $('qual').value));
+$('nSpk').addEventListener('change', () => store.set('tr.nspk', $('nSpk').value));
+
+/* ---------- audio decoderen naar 16 kHz mono ---------- */
+async function decode(blob) {
+  const buf = await blob.arrayBuffer();
+  const AC = window.AudioContext || window.webkitAudioContext;
+  let ctx; try { ctx = new AC({ sampleRate: 16000 }); } catch { ctx = new AC(); }
+  try {
+    const ab = await new Promise((res, rej) => { const p = ctx.decodeAudioData(buf, res, rej); p?.then?.(res, rej); });
+    let out = ab.getChannelData(0);
+    if (ab.sampleRate !== 16000 || ab.numberOfChannels > 1) {
+      const off = new OfflineAudioContext(1, Math.ceil(ab.duration * 16000), 16000);
+      const src = off.createBufferSource(); src.buffer = ab; src.connect(off.destination); src.start();
+      out = (await off.startRendering()).getChannelData(0);
+    }
+    return out;
+  } finally { ctx.close?.(); }
+}
+
+/* ---------- worker ---------- */
+let worker = null, t0 = 0;
+function getWorker() {
+  if (!worker) worker = new Worker('worker.js', { type: 'module' });
+  return worker;
+}
+const mb = n => (n / 1048576).toFixed(0);
+function eta(frac) {
+  if (frac < 0.03) return '';
+  const left = (Date.now() - t0) / frac * (1 - frac) / 1000;
+  return ' · nog ± ' + (left > 90 ? Math.round(left / 60) + ' min' : Math.round(left) + ' s');
+}
+
+/* ---------- run ---------- */
+$('btnGo').addEventListener('click', async () => {
+  if (!audio) return;
+  $('btnGo').disabled = true; setProgress(1); holdWake(); $('live').textContent = '';
+  try {
+    setStatus('Audio voorbereiden...');
+    await gpuReady;
+    const pcm = await decode(audio);
+    const n = Number($('nSpk').value);
+    const w = getWorker();
+    const result = await new Promise((resolve, reject) => {
+      let stage = '';
+      w.onmessage = ({ data: d }) => {
+        if (d.type === 'status') setStatus(d.msg);
+        else if (d.type === 'download') { setStatus(`${d.label} downloaden (alleen de eerste keer): ${mb(d.loaded)} van ${mb(d.total)} MB`); setProgress(d.loaded / d.total * 100); }
+        else if (d.type === 'progress') {
+          if (d.stage !== stage) { stage = d.stage; t0 = Date.now(); }
+          const f = d.done / d.total;
+          if (d.stage === 'asr') { setProgress(f * 80); setStatus('Tekst herkennen: ' + Math.round(f * 100) + '%' + eta(f)); }
+          else { setProgress(80 + f * 20); setStatus('Sprekers herkennen: ' + Math.round(f * 100) + '%' + eta(f)); }
+        }
+        else if (d.type === 'partial') $('live').innerHTML = d.segs.slice(-4).reverse().map(s => `<div>${esc(s.text)}</div>`).join('');
+        else if (d.type === 'done') resolve(d.utterances);
+        else if (d.type === 'error') reject(new Error(d.msg));
+      };
+      w.onerror = e => reject(new Error(e.message || 'De verwerking is gestopt (mogelijk te weinig geheugen).'));
+      w.postMessage({ type: 'run', audio: pcm, quality: $('qual').value, speakers: n, webgpu, f16 }, [pcm.buffer]);
+    });
+    const names = {}; [...new Set(result.map(u => u.s))].sort().forEach(s => names[s] = s);
+    current = { id: Date.now(), title: $('title').value.trim() || 'Transcriptie', date: new Date().toLocaleString('nl-NL'), utterances: result, names };
+    history.unshift(current); saveHistory();
+    setProgress(100); setStatus('Klaar ✓'); $('live').textContent = '';
+    render(true);
+  } catch (e) {
+    setStatus('Mislukt: ' + e.message, true);
+    worker?.terminate(); worker = null;
+  } finally {
+    $('btnGo').disabled = false; releaseWake(); setTimeout(() => setProgress(null), 1500);
+  }
+});
+
+/* ---------- render ---------- */
+function speakerList(t) { return Object.keys(t.names); }
+function colorOf(t, s) { return 'var(' + COLORS[speakerList(t).indexOf(s) % COLORS.length] + ')'; }
+function render(withAudio) {
+  const t = current; if (!t) return;
+  $('resCard').classList.remove('hidden');
+  $('resTitle').textContent = t.title;
+  if (withAudio && audio) { $('player').src = URL.createObjectURL(audio); $('player').classList.remove('hidden'); }
+  else if (!withAudio) $('player').classList.add('hidden');
+  drawSpk();
+  drawOut();
+  $('resCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function drawSpk() {
+  const t = current;
+  $('spk').innerHTML = speakerList(t).map((s, i) =>
+    `<div><span class="sw" style="background:${colorOf(t, s)}"></span><input type="text" data-s="${esc(s)}" value="${esc(t.names[s])}" aria-label="Naam voor ${esc(s)}"></div>`).join('');
+}
+function drawOut() {
+  const t = current;
+  $('out').innerHTML = t.utterances.map((u, i) =>
+    `<div class="u"><div class="who" style="color:${colorOf(t, u.s)}"><button class="nm" data-i="${i}" aria-label="Wissel spreker">${esc(t.names[u.s])}</button><button class="t" data-ms="${u.start}">${fmt(u.start)}</button></div><p>${esc(u.text)}</p></div>`).join('');
+}
+$('spk').addEventListener('input', e => {
+  const s = e.target.dataset.s; if (!s) return;
+  current.names[s] = e.target.value || s; drawOut(); saveHistory();
+});
+$('out').addEventListener('click', e => {
+  const i = e.target.dataset?.i;
+  if (i != null) {
+    const list = speakerList(current), u = current.utterances[i];
+    if (list.length < 2) { // tweede spreker toevoegen
+      const ns = 'Spreker ' + String.fromCharCode(65 + list.length); current.names[ns] = ns;
+      u.s = ns; drawSpk(); drawOut(); saveHistory(); return;
+    }
+    u.s = list[(list.indexOf(u.s) + 1) % list.length]; drawOut(); saveHistory(); return;
+  }
+  const ms = e.target.dataset?.ms; if (ms == null || $('player').classList.contains('hidden')) return;
+  $('player').currentTime = ms / 1000; $('player').play().catch(() => {});
+});
+
+/* ---------- export ---------- */
+const plain = () => current.title + '\n' + current.date + '\n\n' +
+  current.utterances.map(u => `[${fmt(u.start)}] ${current.names[u.s]}:\n${u.text}`).join('\n\n');
+const fname = ext => current.title.replace(/[\\/:*?"<>|]+/g, '_') + '.' + ext;
+function download(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+$('btnCopy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(plain()); setStatus('Gekopieerd naar klembord.'); } catch { setStatus('Kopiëren lukte niet.', true); }
+});
+$('btnShare').addEventListener('click', async () => {
+  const file = new File([plain()], fname('txt'), { type: 'text/plain' });
+  try {
+    if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: current.title });
+    else if (navigator.share) await navigator.share({ title: current.title, text: plain() });
+    else setStatus('Delen wordt niet ondersteund in deze browser; gebruik Download.', true);
+  } catch (e) { if (e.name !== 'AbortError') setStatus('Delen mislukt: ' + e.message, true); }
+});
+$('btnTxt').addEventListener('click', () => download(new Blob([plain()], { type: 'text/plain;charset=utf-8' }), fname('txt')));
+$('btnDoc').addEventListener('click', () => {
+  // Word opens HTML saved as .doc
+  const html = `<html><head><meta charset="utf-8"><title>${esc(current.title)}</title></head><body style="font-family:Calibri,Arial">
+<h1>${esc(current.title)}</h1><p style="color:#666">${esc(current.date)}</p>` +
+    current.utterances.map(u => `<p><b>${esc(current.names[u.s])}</b> <span style="color:#888">[${fmt(u.start)}]</span><br>${esc(u.text)}</p>`).join('') + '</body></html>';
+  download(new Blob(['\ufeff' + html], { type: 'application/msword' }), fname('doc'));
+});
+
+/* ---------- history ---------- */
+function saveHistory() {
+  if (!store.set('tr.history', history)) setStatus('Opslaan op dit apparaat lukte niet (geheugen vol?).', true);
+  drawHist();
+}
+function drawHist() {
+  $('histEmpty').classList.toggle('hidden', history.length > 0);
+  $('hist').innerHTML = history.map(h =>
+    `<li><span>${esc(h.title)}<small>${esc(h.date)} · ${Object.keys(h.names).length} sprekers</small></span>
+     <button data-open="${h.id}">Open</button><button data-del="${h.id}" aria-label="Verwijder ${esc(h.title)}">Verwijder</button></li>`).join('');
+}
+const delArmed = new Set();
+$('hist').addEventListener('click', e => {
+  const o = e.target.dataset.open, d = e.target.dataset.del;
+  if (o) { current = history.find(h => String(h.id) === o); render(false); }
+  if (d) {
+    if (!delArmed.has(d)) { delArmed.add(d); e.target.textContent = 'Zeker?'; setTimeout(() => { delArmed.delete(d); drawHist(); }, 3000); return; }
+    history = history.filter(h => String(h.id) !== d); delArmed.delete(d);
+    if (current && String(current.id) === d) { current = null; $('resCard').classList.add('hidden'); }
+    saveHistory();
+  }
+});
+drawHist();
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
